@@ -1,0 +1,7 @@
+{
+  "item.sterile-egg.sterile_egg": "无菌蛋",
+  "advancement.sterile-egg.all_microbe_attack.title": "全菌出击",
+  "advancement.sterile-egg.all_microbe_attack.description": "不小心吃到了坏蛋",
+  "block.sterile-egg.sterilizer": "消毒器",
+  "container.sterilizer": "消毒器"
+}

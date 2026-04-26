@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "sterile-egg:block/sterilizer_top",
+    "front": "sterile-egg:block/sterilizer",
+    "side": "sterile-egg:block/sterilizer_side"
+  }
+}

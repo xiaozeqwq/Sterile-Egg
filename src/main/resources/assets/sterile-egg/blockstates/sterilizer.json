@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "sterile-egg:block/sterilizer", "y": 0 },
+    "facing=south": { "model": "sterile-egg:block/sterilizer", "y": 180 },
+    "facing=west": { "model": "sterile-egg:block/sterilizer", "y": 270 },
+    "facing=east": { "model": "sterile-egg:block/sterilizer", "y": 90 }
+  }
+}

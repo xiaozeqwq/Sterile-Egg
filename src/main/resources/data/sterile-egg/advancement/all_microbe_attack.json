@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "sterile-egg:sterile_egg"
+    },
+    "title": {
+      "translate": "advancement.sterile-egg.all_microbe_attack.title"
+    },
+    "description": {
+      "translate": "advancement.sterile-egg.all_microbe_attack.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "ate_bad_egg": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "ate_bad_egg"
+    ]
+  ]
+}

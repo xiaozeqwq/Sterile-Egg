@@ -1,0 +1,12 @@
+{
+  "type": "sterile-egg:sterilizing",
+  "id": "sterile-egg:egg_to_sterile_egg",
+  "input": {
+    "item": "minecraft:egg"
+  },
+  "output": {
+    "id": "sterile-egg:sterile_egg",
+    "count": 1
+  },
+  "time": 20
+}

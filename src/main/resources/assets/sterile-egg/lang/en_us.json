@@ -1,0 +1,7 @@
+{
+  "item.sterile-egg.sterile_egg": "Sterile Egg",
+  "advancement.sterile-egg.all_microbe_attack.title": "Full Bacteria Attack",
+  "advancement.sterile-egg.all_microbe_attack.description": "Ate a bad egg by accident",
+  "block.sterile-egg.sterilizer": "Sterilizer",
+  "container.sterilizer": "Sterilizer"
+}

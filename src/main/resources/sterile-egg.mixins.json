@@ -3,6 +3,8 @@
 	"package": "com.xiaoze_qwq_.sterile.egg.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"EggItemUseMixin",
+		"EggItemFinishMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -9,9 +9,9 @@ import com.xiaoze_qwq_.sterile.egg.recipe.SterilizingRecipeSerializer;
 import com.xiaoze_qwq_.sterile.egg.screen.SterilizerScreenHandler;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
@@ -42,13 +42,9 @@ import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.WeakHashMap;
-
 public class SterileEgg implements ModInitializer {
     public static final String MOD_ID = "sterile-egg";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
-    private static final WeakHashMap<PlayerEntity, ItemStack> lastUsedItem = new WeakHashMap<>();
 
     public static final Item STERILE_EGG = new SterileEggItem(new Item.Settings()
             .maxCount(16)
@@ -67,6 +63,17 @@ public class SterileEgg implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // 为原版鸡蛋添加食物组件（营养2，饱和度0.25）
+        DefaultItemComponentEvents.MODIFY.register(context -> {
+            context.modify(Items.EGG, components -> {
+                components.add(DataComponentTypes.FOOD, new FoodComponent.Builder()
+                .nutrition(2)
+                        .saturationModifier(0.25f)
+                        .alwaysEdible()
+                        .build());
+            });
+        });
+
         // 注册灭菌蛋物品
         Registry.register(Registries.ITEM, Identifier.of(MOD_ID, "sterile_egg"), STERILE_EGG);
 
@@ -75,51 +82,41 @@ public class SterileEgg implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, itemGroupKey, FabricItemGroup.builder()
                 .displayName(Text.literal("Sterile Egg Mod"))
                 .icon(() -> new ItemStack(STERILE_EGG))
-                .entries((context, entries) -> entries.add(STERILE_EGG))
+                .entries((context, entries) -> {
+                    entries.add(STERILE_EGG);
+                    entries.add(STERILIZER_BLOCK);
+                })
                 .build());
 
-        // 监听玩家使用物品
+        // 清洁物品效果移除
         UseItemCallback.EVENT.register((player, world, hand) -> {
             ItemStack stack = player.getStackInHand(hand);
             if (isCleansingItem(stack)) {
-                lastUsedItem.put(player, stack.copy());
-                if (player instanceof ServerPlayerEntity serverPlayer) {
-                    serverPlayer.getServer().execute(() -> {
-                        ItemStack used = lastUsedItem.remove(player);
-                        if (used != null && isCleansingItem(used)) {
-                            if (player.hasStatusEffect(StatusEffects.POISON))
-                                player.removeStatusEffect(StatusEffects.POISON);
-                            if (player.hasStatusEffect(StatusEffects.HUNGER))
-                                player.removeStatusEffect(StatusEffects.HUNGER);
-                        }
-                    });
+                if (!world.isClient && player instanceof ServerPlayerEntity) {
+                    player.removeStatusEffect(StatusEffects.POISON);
+                    player.removeStatusEffect(StatusEffects.HUNGER);
+                    player.removeStatusEffect(StatusEffects.NAUSEA);
                 }
+                return TypedActionResult.success(stack, world.isClient);
             }
             return TypedActionResult.pass(stack);
         });
 
-        // 注册灭菌器方块
+        // 注册灭菌器
         STERILIZER_BLOCK = Registry.register(Registries.BLOCK, Identifier.of(MOD_ID, "sterilizer"),
-                new SterilizerBlock(AbstractBlock.Settings.create()
-                        .strength(2.0f)
-                        .requiresTool()));
-
+                new SterilizerBlock(AbstractBlock.Settings.create().strength(2.0f).requiresTool()));
         Registry.register(Registries.ITEM, Identifier.of(MOD_ID, "sterilizer"),
                 new BlockItem(STERILIZER_BLOCK, new Item.Settings()));
-
         STERILIZER_BLOCK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE,
                 Identifier.of(MOD_ID, "sterilizer"),
                 FabricBlockEntityTypeBuilder.create(SterilizerBlockEntity::new, STERILIZER_BLOCK).build());
 
         Registry.register(Registries.RECIPE_TYPE, Identifier.of(MOD_ID, "sterilizing"), STERILIZING_RECIPE_TYPE);
         Registry.register(Registries.RECIPE_SERIALIZER, Identifier.of(MOD_ID, "sterilizing"), STERILIZING_RECIPE_SERIALIZER);
-
-        // 注册 ScreenHandlerType - 使用显式 lambda 确保类型正确
-        // 注册 ScreenHandlerType
         STERILIZER_SCREEN_HANDLER = Registry.register(
-            Registries.SCREEN_HANDLER,
-            Identifier.of(MOD_ID, "sterilizer"),
-            new ScreenHandlerType<>(SterilizerScreenHandler::new, FeatureSet.empty())
+                Registries.SCREEN_HANDLER,
+                Identifier.of(MOD_ID, "sterilizer"),
+                new ScreenHandlerType<>(SterilizerScreenHandler::new, net.minecraft.resource.featuretoggle.FeatureSet.empty())
         );
 
         LOGGER.info("Sterile Egg mod initialized!");

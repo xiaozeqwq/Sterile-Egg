@@ -17,16 +17,9 @@ public class SterilizerScreen extends HandledScreen<SterilizerScreenHandler> {
 
     @Override
     protected void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
+        // 只绘制背景纹理（原版锻造台风格，无进度条）
         context.drawTexture(TEXTURE, this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
-
-        // 绘制单个进度条（位置根据你 GUI 上的箭头/火焰区域调整）
-        int progress = handler.getProgress();
-        if (progress > 0) {
-            // 这里示例：箭头在三个输入槽右侧，例如 x=65, y=48，宽度 22 像素
-            int progressX = this.x + 65;
-            int progressY = this.y + 48;
-            context.drawTexture(TEXTURE, progressX, progressY, 176, 0, progress, 16);
-        }
+        // 修复2&用户需求：删除进度条渲染
     }
 
     @Override
